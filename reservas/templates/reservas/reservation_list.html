@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Reservas — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <h1>Reservas</h1>
+    <a href="{% url 'reservation_create' %}" class="btn btn-primary btn-sm">+ Nova Reserva</a>
+  </div>
+
+  <form method="get" class="d-flex gap-2 flex-wrap mb-2" style="margin-bottom:1.25rem;">
+    {{ filter_form.date }}
+    {{ filter_form.resource }}
+    {{ filter_form.status }}
+    <button type="submit" class="btn btn-outline btn-sm">Filtrar</button>
+    <a href="{% url 'reservation_list' %}" class="btn btn-outline btn-sm">Limpar</a>
+  </form>
+
+  {% if reservations %}
+  <table>
+    <thead>
+      <tr>
+        <th>Recurso</th>
+        <th>Responsável</th>
+        <th>Data</th>
+        <th>Horário</th>
+        <th>Situação</th>
+        <th>Criada em</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reservations %}
+      <tr>
+        <td><strong>{{ r.resource.name }}</strong></td>
+        <td>{{ r.responsible_name }}</td>
+        <td>{{ r.reservation_date|date:"d/m/Y" }}</td>
+        <td>{{ r.start_time|time:"H:i" }} – {{ r.end_time|time:"H:i" }}</td>
+        <td>
+          {% if r.status == "ATIVA" %}<span class="badge badge-active">Ativa</span>
+          {% elif r.status == "CANCELADA" %}<span class="badge badge-cancelled">Cancelada</span>
+          {% else %}<span class="badge badge-completed">Concluída</span>{% endif %}
+        </td>
+        <td>{{ r.created_at|date:"d/m/Y H:i" }}</td>
+        <td>
+          <div class="d-flex gap-2">
+            <a href="{% url 'reservation_detail' r.pk %}" class="btn btn-outline btn-sm">Ver</a>
+            {% if r.status == "ATIVA" %}
+            <form method="post" action="{% url 'reservation_cancel' r.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm"
+                onclick="return confirm('Cancelar esta reserva?')">Cancelar</button>
+            </form>
+            <form method="post" action="{% url 'reservation_complete' r.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success btn-sm"
+                onclick="return confirm('Finalizar esta reserva?')">Finalizar</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted text-center" style="padding:2rem 0;">
+    Nenhuma reserva encontrada. <a href="{% url 'reservation_create' %}">Criar nova reserva</a>.
+  </p>
+  {% endif %}
+</div>
+
+{% endblock %}

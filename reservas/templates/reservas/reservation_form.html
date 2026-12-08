@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Reserva — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width:650px; margin:0 auto;">
+  <div class="card-header">
+    <h1>{{ action }} Reserva</h1>
+    <a href="{% url 'reservation_list' %}" class="btn btn-outline btn-sm">← Voltar</a>
+  </div>
+
+  {% if conflict_error %}
+  <div class="alert alert-error">
+    ⚠️ <strong>Conflito de horário detectado!</strong> Já existe uma reserva ativa para este recurso neste período.
+    Escolha outro horário ou outro recurso disponível.
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="non-field-errors">
+      {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="form-group">
+      {{ form.resource.label_tag }}
+      {{ form.resource }}
+      {% if form.resource.errors %}<ul class="errorlist">{% for e in form.resource.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="form-group">
+      {{ form.responsible_name.label_tag }}
+      {{ form.responsible_name }}
+      {% if form.responsible_name.errors %}<ul class="errorlist">{% for e in form.responsible_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="form-group">
+      {{ form.reservation_date.label_tag }}
+      {{ form.reservation_date }}
+      {% if form.reservation_date.errors %}<ul class="errorlist">{% for e in form.reservation_date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="d-flex gap-2">
+      <div class="form-group" style="flex:1;">
+        {{ form.start_time.label_tag }}
+        {{ form.start_time }}
+        {% if form.start_time.errors %}<ul class="errorlist">{% for e in form.start_time.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group" style="flex:1;">
+        {{ form.end_time.label_tag }}
+        {{ form.end_time }}
+        {% if form.end_time.errors %}<ul class="errorlist">{% for e in form.end_time.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      {{ form.notes.label_tag }}
+      {{ form.notes }}
+    </div>
+
+    <div class="d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-primary">{{ action }} Reserva</button>
+      <a href="{% url 'reservation_list' %}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

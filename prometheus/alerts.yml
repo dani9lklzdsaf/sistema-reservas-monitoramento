@@ -1,0 +1,67 @@
+groups:
+  - name: sistema_reservas_alertas
+    rules:
+
+      # -------------------------------------------------------------------
+      # Alerta 1 — Aplicação indisponível
+      # Dispara quando o Prometheus não consegue coletar métricas do Django
+      # por mais de 30 segundos.
+      # -------------------------------------------------------------------
+      - alert: ApplicationDown
+        expr: up{job="django"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Aplicação de Reservas está indisponível"
+          description: >
+            O Prometheus não consegue coletar métricas da aplicação Django
+            (job={{ $labels.job }}, instance={{ $labels.instance }}) há
+            mais de 30 segundos. Verifique se o container está em execução.
+
+      # -------------------------------------------------------------------
+      # Alerta 2 — Latência elevada (p95 > 2s por 1 minuto)
+      # -------------------------------------------------------------------
+      - alert: HighApplicationLatency
+        expr: >
+          histogram_quantile(0.95,
+            rate(http_request_duration_seconds_bucket{job="django"}[5m])
+          ) > 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latência elevada detectada na aplicação"
+          description: >
+            O percentil 95 do tempo de resposta HTTP da aplicação Django
+            está acima de 2 segundos por mais de 1 minuto.
+            Valor atual: {{ $value | humanizeDuration }}.
+
+      # -------------------------------------------------------------------
+      # Alerta 3 — Taxa de erros elevada (> 5 erros por minuto)
+      # -------------------------------------------------------------------
+      - alert: HighErrorRate
+        expr: rate(application_errors_total[5m]) * 60 > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taxa de erros elevada na aplicação"
+          description: >
+            A taxa de erros da aplicação excedeu 5 erros por minuto.
+            Taxa atual: {{ $value | humanize }} erros/min.
+
+      # -------------------------------------------------------------------
+      # Alerta 4 — Node Exporter indisponível
+      # -------------------------------------------------------------------
+      - alert: NodeExporterDown
+        expr: up{job="node-exporter"} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node Exporter está indisponível"
+          description: >
+            O Node Exporter (monitoramento de infraestrutura) está
+            indisponível. Métricas de CPU, memória e disco podem estar
+            desatualizadas.

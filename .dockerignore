@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+__pycache__
+*.py[cod]
+*.pyo
+*.egg-info
+dist
+build
+.DS_Store
+*.log
+staticfiles
+media
+docs
+.vscode
+.idea

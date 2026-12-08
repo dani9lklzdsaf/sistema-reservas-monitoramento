@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Início — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card-header" style="margin-bottom:1.5rem; padding-bottom:0; border:none;">
+  <div>
+    <h1 style="font-size:1.6rem; font-weight:700; color:#1e293b;">🗓️ Sistema de Reservas</h1>
+    <p class="text-muted mt-1">Monitoramento e Observabilidade com Prometheus &amp; Grafana</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'resource_create' %}" class="btn btn-outline btn-sm">+ Recurso</a>
+    <a href="{% url 'reservation_create' %}" class="btn btn-primary btn-sm">+ Nova Reserva</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="value">{{ total_resources }}</div>
+    <div class="label">Recursos Cadastrados</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ total_reservations }}</div>
+    <div class="label">Total de Reservas</div>
+  </div>
+  <div class="stat-card success">
+    <div class="value">{{ active_reservations }}</div>
+    <div class="label">Reservas Ativas</div>
+  </div>
+  <div class="stat-card danger">
+    <div class="value">{{ cancelled_reservations }}</div>
+    <div class="label">Canceladas</div>
+  </div>
+  <div class="stat-card warning">
+    <div class="value">{{ completed_reservations }}</div>
+    <div class="label">Concluídas</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Reservas Recentes</h2>
+    <a href="{% url 'reservation_list' %}" class="btn btn-outline btn-sm">Ver todas</a>
+  </div>
+  {% if recent_reservations %}
+  <table>
+    <thead>
+      <tr>
+        <th>Recurso</th>
+        <th>Responsável</th>
+        <th>Data</th>
+        <th>Horário</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in recent_reservations %}
+      <tr>
+        <td><strong>{{ r.resource.name }}</strong></td>
+        <td>{{ r.responsible_name }}</td>
+        <td>{{ r.reservation_date|date:"d/m/Y" }}</td>
+        <td>{{ r.start_time|time:"H:i" }} – {{ r.end_time|time:"H:i" }}</td>
+        <td>
+          {% if r.status == "ATIVA" %}<span class="badge badge-active">Ativa</span>
+          {% elif r.status == "CANCELADA" %}<span class="badge badge-cancelled">Cancelada</span>
+          {% else %}<span class="badge badge-completed">Concluída</span>{% endif %}
+        </td>
+        <td><a href="{% url 'reservation_detail' r.pk %}" class="btn btn-outline btn-sm">Detalhes</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted text-center" style="padding:2rem 0;">Nenhuma reserva cadastrada ainda.</p>
+  {% endif %}
+</div>
+
+<div class="card" style="background:#f8fafc; border:1px dashed #cbd5e1;">
+  <h2 style="font-size:1rem; margin-bottom:1rem;">🔗 Links de Monitoramento</h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="/metrics" class="btn btn-outline btn-sm" target="_blank">📊 Métricas (/metrics)</a>
+    <a href="/health/" class="btn btn-outline btn-sm" target="_blank">❤️ Health Check</a>
+    <a href="http://localhost:9090" class="btn btn-outline btn-sm" target="_blank">🔥 Prometheus</a>
+    <a href="http://localhost:3000" class="btn btn-outline btn-sm" target="_blank">📈 Grafana</a>
+    <a href="/demo/slow/" class="btn btn-warning btn-sm" target="_blank">⏱️ Demo Lentidão</a>
+    <a href="/demo/error/" class="btn btn-danger btn-sm" target="_blank">💥 Demo Erro</a>
+  </div>
+</div>
+
+{% endblock %}

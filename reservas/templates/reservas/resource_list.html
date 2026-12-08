@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Recursos — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <h1>Recursos Cadastrados</h1>
+    <a href="{% url 'resource_create' %}" class="btn btn-primary btn-sm">+ Novo Recurso</a>
+  </div>
+
+  {% if resources %}
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Tipo</th>
+        <th>Descrição</th>
+        <th>Situação</th>
+        <th>Cadastrado em</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in resources %}
+      <tr>
+        <td><strong>{{ r.name }}</strong></td>
+        <td>{{ r.get_resource_type_display }}</td>
+        <td class="text-muted">{{ r.description|truncatechars:60 }}</td>
+        <td>
+          {% if r.is_active %}<span class="badge badge-active">Ativo</span>
+          {% else %}<span class="badge badge-inactive">Inativo</span>{% endif %}
+        </td>
+        <td>{{ r.created_at|date:"d/m/Y" }}</td>
+        <td>
+          <div class="d-flex gap-2">
+            <a href="{% url 'resource_detail' r.pk %}" class="btn btn-outline btn-sm">Ver</a>
+            <a href="{% url 'resource_edit' r.pk %}" class="btn btn-outline btn-sm">Editar</a>
+            <form method="post" action="{% url 'resource_toggle_active' r.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm {% if r.is_active %}btn-warning{% else %}btn-success{% endif %}">
+                {% if r.is_active %}Desativar{% else %}Ativar{% endif %}
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted text-center" style="padding:2rem 0;">
+    Nenhum recurso cadastrado ainda. <a href="{% url 'resource_create' %}">Cadastrar agora</a>.
+  </p>
+  {% endif %}
+</div>
+
+{% endblock %}

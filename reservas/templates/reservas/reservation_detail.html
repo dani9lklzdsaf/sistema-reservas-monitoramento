@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Reserva #{{ reservation.pk }} — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <h1>Reserva #{{ reservation.pk }}</h1>
+    <div class="d-flex gap-2">
+      {% if reservation.status == "ATIVA" %}
+      <form method="post" action="{% url 'reservation_cancel' reservation.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm"
+          onclick="return confirm('Cancelar esta reserva?')">Cancelar</button>
+      </form>
+      <form method="post" action="{% url 'reservation_complete' reservation.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm"
+          onclick="return confirm('Finalizar esta reserva?')">Finalizar</button>
+      </form>
+      {% endif %}
+      <a href="{% url 'reservation_list' %}" class="btn btn-outline btn-sm">← Voltar</a>
+    </div>
+  </div>
+
+  <table style="width:auto; margin-bottom:1.5rem;">
+    <tr><th style="width:180px;">Recurso</th><td><a href="{% url 'resource_detail' reservation.resource.pk %}">{{ reservation.resource.name }}</a></td></tr>
+    <tr><th>Responsável</th><td>{{ reservation.responsible_name }}</td></tr>
+    <tr><th>Data</th><td>{{ reservation.reservation_date|date:"d/m/Y" }}</td></tr>
+    <tr><th>Horário</th><td>{{ reservation.start_time|time:"H:i" }} – {{ reservation.end_time|time:"H:i" }}</td></tr>
+    <tr><th>Situação</th><td>
+      {% if reservation.status == "ATIVA" %}<span class="badge badge-active">Ativa</span>
+      {% elif reservation.status == "CANCELADA" %}<span class="badge badge-cancelled">Cancelada</span>
+      {% else %}<span class="badge badge-completed">Concluída</span>{% endif %}
+    </td></tr>
+    <tr><th>Observações</th><td>{{ reservation.notes|default:"—" }}</td></tr>
+    <tr><th>Criada em</th><td>{{ reservation.created_at|date:"d/m/Y H:i" }}</td></tr>
+  </table>
+
+  <h2 style="font-size:1rem; margin-bottom:1rem;">Histórico</h2>
+  {% if history %}
+  <table>
+    <thead>
+      <tr>
+        <th>Ação</th>
+        <th>Data/Hora</th>
+        <th>Notas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.get_action_display }}</td>
+        <td>{{ h.timestamp|date:"d/m/Y H:i:s" }}</td>
+        <td>{{ h.notes }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted">Nenhum histórico registrado.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

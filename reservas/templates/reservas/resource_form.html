@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Recurso — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width:600px; margin:0 auto;">
+  <div class="card-header">
+    <h1>{{ action }} Recurso</h1>
+    <a href="{% url 'resource_list' %}" class="btn btn-outline btn-sm">← Voltar</a>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="non-field-errors">
+      {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="form-group">
+      {{ form.name.label_tag }}
+      {{ form.name }}
+      {% if form.name.errors %}<ul class="errorlist">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="form-group">
+      {{ form.description.label_tag }}
+      {{ form.description }}
+      {% if form.description.errors %}<ul class="errorlist">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="form-group">
+      {{ form.resource_type.label_tag }}
+      {{ form.resource_type }}
+      {% if form.resource_type.errors %}<ul class="errorlist">{% for e in form.resource_type.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+
+    <div class="form-group">
+      <div class="form-check">
+        {{ form.is_active }}
+        <label class="form-check-label" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-primary">{{ action }} Recurso</button>
+      <a href="{% url 'resource_list' %}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

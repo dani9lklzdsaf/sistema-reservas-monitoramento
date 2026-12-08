@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Demo Lentidão — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width:600px; margin:0 auto; text-align:center; padding:2.5rem;">
+  <div style="font-size:3rem; margin-bottom:1rem;">⏱️</div>
+  <h1 style="margin-bottom:.5rem;">Operação Lenta Concluída</h1>
+  <p class="text-muted" style="margin-bottom:1.5rem;">
+    Esta rota introduziu um atraso de <strong>3 segundos</strong> intencionalmente para fins de demonstração.
+    O impacto deve ser visível na métrica <code>http_request_duration_seconds</code> no Prometheus e no painel de
+    tempo de resposta do Grafana.
+  </p>
+  <div class="alert alert-warning" style="text-align:left;">
+    ⚠️ <strong>Aviso:</strong> Esta rota é exclusivamente para fins acadêmicos. Remova ou proteja-a antes
+    de utilizar este sistema em produção.
+  </div>
+  <div class="d-flex gap-2 mt-2" style="justify-content:center;">
+    <a href="{% url 'home' %}" class="btn btn-primary">Voltar ao Início</a>
+    <a href="/metrics" class="btn btn-outline" target="_blank">Ver Métricas</a>
+  </div>
+</div>
+
+{% endblock %}

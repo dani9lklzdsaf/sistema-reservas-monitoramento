@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.name }} — Sistema de Reservas{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <h1>{{ resource.name }}</h1>
+    <div class="d-flex gap-2">
+      <a href="{% url 'resource_edit' resource.pk %}" class="btn btn-outline btn-sm">Editar</a>
+      <a href="{% url 'resource_list' %}" class="btn btn-outline btn-sm">← Voltar</a>
+    </div>
+  </div>
+
+  <table style="width:auto; margin-bottom:1.5rem;">
+    <tr><th style="width:160px;">Tipo</th><td>{{ resource.get_resource_type_display }}</td></tr>
+    <tr><th>Situação</th><td>
+      {% if resource.is_active %}<span class="badge badge-active">Ativo</span>
+      {% else %}<span class="badge badge-inactive">Inativo</span>{% endif %}
+    </td></tr>
+    <tr><th>Descrição</th><td>{{ resource.description|default:"—" }}</td></tr>
+    <tr><th>Cadastrado em</th><td>{{ resource.created_at|date:"d/m/Y H:i" }}</td></tr>
+  </table>
+
+  <h2 style="margin-bottom:1rem; font-size:1rem;">Histórico de Reservas</h2>
+  {% if reservations %}
+  <table>
+    <thead>
+      <tr>
+        <th>Responsável</th>
+        <th>Data</th>
+        <th>Horário</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reservations %}
+      <tr>
+        <td>{{ r.responsible_name }}</td>
+        <td>{{ r.reservation_date|date:"d/m/Y" }}</td>
+        <td>{{ r.start_time|time:"H:i" }} – {{ r.end_time|time:"H:i" }}</td>
+        <td>
+          {% if r.status == "ATIVA" %}<span class="badge badge-active">Ativa</span>
+          {% elif r.status == "CANCELADA" %}<span class="badge badge-cancelled">Cancelada</span>
+          {% else %}<span class="badge badge-completed">Concluída</span>{% endif %}
+        </td>
+        <td><a href="{% url 'reservation_detail' r.pk %}" class="btn btn-outline btn-sm">Detalhes</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted">Nenhuma reserva registrada para este recurso.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
